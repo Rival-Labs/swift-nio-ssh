@@ -26,6 +26,31 @@ final class SSHKeyExchangeStateMachineTests: XCTestCase {
         case unexpectedMissingMessage
     }
 
+    func testClientAdvertisesConfiguredServerHostKeyAlgorithms() {
+        let algorithms = [
+            "ssh-ed25519",
+            "ecdsa-sha2-nistp256",
+        ]
+        let configuration = SSHClientConfiguration(
+            userAuthDelegate: ExplodingAuthDelegate(),
+            serverAuthDelegate: AcceptAllHostKeysDelegate(),
+            serverHostKeyAlgorithms: algorithms
+        )
+        let client = SSHKeyExchangeStateMachine(
+            allocator: ByteBufferAllocator(),
+            loop: EmbeddedEventLoop(),
+            role: .client(configuration),
+            remoteVersion: Constants.version,
+            protectionSchemes: [AES256GCMOpenSSHTransportProtection.self],
+            previousSessionIdentifier: nil
+        )
+
+        XCTAssertEqual(
+            client.createKeyExchangeMessage().serverHostKeyAlgorithms,
+            algorithms.map { Substring($0) }
+        )
+    }
+
     private func assertGeneratesKeyExchangeMessage(
         _ messageFactory: @autoclosure () throws -> SSHMultiMessage?
     ) throws -> SSHMessage.KeyExchangeMessage {

@@ -560,8 +560,8 @@ struct SSHKeyExchangeStateMachine {
     // The host key algorithms supported by this peer, in order of preference.
     private var supportedHostKeyAlgorithms: [Substring] {
         switch self.role {
-        case .client:
-            return Self.supportedServerHostKeyAlgorithms
+        case .client(let configuration):
+            return configuration.serverHostKeyAlgorithms.map { Substring($0) }
         case .server(let configuration):
             return configuration.hostKeys.flatMap { $0.hostKeyAlgorithms }
         }

@@ -26,16 +26,26 @@ public struct SSHClientConfiguration {
     /// Supported data encryption algorithms
     public var transportProtectionSchemes: [NIOSSHTransportProtection.Type]
 
+    /// Server host-key algorithms advertised by this client, in preference order.
+    public var serverHostKeyAlgorithms: [String]
+
     public init(
         userAuthDelegate: NIOSSHClientUserAuthenticationDelegate,
         serverAuthDelegate: NIOSSHClientServerAuthenticationDelegate,
-        globalRequestDelegate: GlobalRequestDelegate? = nil
+        globalRequestDelegate: GlobalRequestDelegate? = nil,
+        serverHostKeyAlgorithms: [String] = [
+            "ssh-ed25519",
+            "ecdsa-sha2-nistp384",
+            "ecdsa-sha2-nistp256",
+            "ecdsa-sha2-nistp521",
+        ]
     ) {
         self.init(
             userAuthDelegate: userAuthDelegate,
             serverAuthDelegate: serverAuthDelegate,
             globalRequestDelegate: globalRequestDelegate,
-            transportProtectionSchemes: Constants.bundledTransportProtectionSchemes
+            transportProtectionSchemes: Constants.bundledTransportProtectionSchemes,
+            serverHostKeyAlgorithms: serverHostKeyAlgorithms
         )
     }
 
@@ -43,12 +53,19 @@ public struct SSHClientConfiguration {
         userAuthDelegate: NIOSSHClientUserAuthenticationDelegate,
         serverAuthDelegate: NIOSSHClientServerAuthenticationDelegate,
         globalRequestDelegate: GlobalRequestDelegate? = nil,
-        transportProtectionSchemes: [NIOSSHTransportProtection.Type]
+        transportProtectionSchemes: [NIOSSHTransportProtection.Type],
+        serverHostKeyAlgorithms: [String] = [
+            "ssh-ed25519",
+            "ecdsa-sha2-nistp384",
+            "ecdsa-sha2-nistp256",
+            "ecdsa-sha2-nistp521",
+        ]
     ) {
         self.userAuthDelegate = userAuthDelegate
         self.serverAuthDelegate = serverAuthDelegate
         self.globalRequestDelegate = globalRequestDelegate ?? DefaultGlobalRequestDelegate()
         self.transportProtectionSchemes = transportProtectionSchemes
+        self.serverHostKeyAlgorithms = serverHostKeyAlgorithms
     }
 }
 
